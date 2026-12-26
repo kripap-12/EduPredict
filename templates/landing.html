@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}EduPredict - Predict. Understand. Improve.{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="edu-futuristic-page min-vh-100 d-flex flex-column">
+    <!-- Ambient Gradient Lighting -->
+    <div class="edu-bg-glow edu-glow-cyan"></div>
+    <div class="edu-bg-glow edu-glow-purple"></div>
+
+    <!-- Header -->
+    <header class="edu-navbar">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg navbar-dark px-0">
+                <a href="{{ url_for('auth.index') }}" class="navbar-brand d-flex align-items-center gap-2 me-auto">
+                    <span class="edu-brand-icon">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"></path>
+                        </svg>
+                    </span>
+                    <span class="edu-brand-text">EduPredict</span>
+                </a>
+
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#landingNav" aria-controls="landingNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-end" id="landingNav">
+                    <ul class="navbar-nav align-items-lg-center gap-lg-4 mt-3 mt-lg-0">
+                        <li class="nav-item">
+                            <a class="edu-nav-link active" href="{{ url_for('auth.index') }}">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="edu-nav-link" data-bs-toggle="modal" data-bs-target="#aboutModal">About</button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="edu-nav-link" data-bs-toggle="modal" data-bs-target="#featuresModal">Features</button>
+                        </li>
+                        <li class="nav-item">
+                            <button type="button" class="edu-nav-link" data-bs-toggle="modal" data-bs-target="#contactModal">Contact</button>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main class="edu-hero-section flex-grow-1 d-flex align-items-center">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <!-- Left Column: Tagline, Main Heading, Single Get Started CTA -->
+                <div class="col-lg-6">
+                    <p class="edu-tagline mb-3">Predict. Understand. Improve.</p>
+                    <h1 class="edu-hero-heading mb-4">
+                        Your Academic Future, <span class="edu-hero-heading-accent">Made Smarter.</span>
+                    </h1>
+                    <div class="pt-2">
+                        <a href="{{ url_for('auth.portals') }}" class="edu-btn-get-started" id="heroGetStartedBtn">
+                            <span>Get Started</span>
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path d="M5 12h14"></path>
+                                <path d="M13 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: 3D Educational AI Illustration -->
+                <div class="col-lg-6">
+                    <div class="edu-illustration-stage">
+                        <div class="edu-illustration-aura"></div>
+                        <img
+                            src="{{ url_for('static', filename='img/hero-illustration.jpg') }}"
+                            alt="3D futuristic AI education illustration featuring graduation cap, books, AI brain, and academic chart"
+                            class="edu-illustration-img img-fluid"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Info Modals for Header Links (keeps homepage minimal with zero bottom boxes) -->
+<div class="modal fade" id="aboutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content edu-dark-modal">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">About EduPredict</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-light opacity-75 small lh-lg">
+                EduPredict is a machine learning-based Student Academic Performance Prediction platform powered by Random Forest and XGBoost models to forecast future CGPA, identify learning gaps, and deliver actionable academic insights.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="featuresModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content edu-dark-modal">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Core Capabilities</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-light opacity-75 small lh-lg">
+                <ul class="mb-0 ps-3">
+                    <li>ML-based future CGPA prediction (Random Forest &amp; XGBoost)</li>
+                    <li>Benchmark-driven learning gap identification</li>
+                    <li>Personalized recommendations ranked by estimated CGPA impact</li>
+                    <li>Interactive What-If Academic Performance Simulator</li>
+                    <li>Teacher &amp; Admin class monitoring dashboard</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content edu-dark-modal">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Contact &amp; Access</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-light opacity-75 small lh-lg">
+                Click <strong>Get Started</strong> on the home screen to choose between the Student Portal and Teacher Dashboard.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Login - {{ project.app_name }}{% endblock %}
+
+{% block body %}
+<div class="login-wrapper">
+    <div class="login-card row g-0">
+        <!-- Left Institutional Panel -->
+        <div class="col-lg-5 login-brand-panel d-flex flex-column justify-content-center">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="rounded-3 bg-primary d-flex align-items-center justify-content-center" style="width:42px;height:42px;">
+                        <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2" viewBox="0 0 24 24">
+                            <path d="M12 14l9-5-9-5-9 5 9 5z"></path>
+                            <path d="M12 14l6.16-3.422A12.083 12.083 0 0112 21.5a12.083 12.083 0 01-6.16-10.922L12 14z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="fw-bold fs-4 lh-1">{{ project.app_name }}</div>
+                        <small class="text-secondary">Academic Analytics Platform</small>
+                    </div>
+                </div>
+
+                <h5 class="fw-semibold text-white mb-2">{{ project.project_title }}</h5>
+                <p class="text-secondary small mb-4">
+                    Predict semester CGPA using Random Forest and XGBoost, identify learning gaps against high-performing benchmarks, generate ranked improvement actions, and simulate what-if scenarios.
+                </p>
+
+                <div class="d-flex flex-column gap-2 small">
+                    <div class="d-flex align-items-center gap-2 text-light">
+                        <span class="badge bg-primary bg-opacity-25 text-info">ML</span>
+                        <span>Random Forest &amp; XGBoost Model Selection</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-light">
+                        <span class="badge bg-primary bg-opacity-25 text-info">GAP</span>
+                        <span>Benchmark-Driven Learning Gap Ranking</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-light">
+                        <span class="badge bg-primary bg-opacity-25 text-info">SIM</span>
+                        <span>Interactive What-If CGPA Simulator</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sign-In Panel -->
+        <div class="col-lg-7 login-form-panel">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <h4 class="fw-bold mb-0">Welcome Back</h4>
+                <div class="d-flex gap-2 small">
+                    <a href="{{ url_for('auth.index') }}" class="text-decoration-none text-muted">Home</a>
+                    <span class="text-muted">&middot;</span>
+                    <a href="{{ url_for('auth.portals') }}" class="text-decoration-none text-primary fw-semibold">Portals</a>
+                </div>
+            </div>
+            <p class="text-muted small mb-4">Sign in to access the Student Portal or Teacher/Admin Dashboard.</p>
+
+            {% if error %}
+            <div class="alert alert-danger py-2 small" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                <input type="hidden" name="role" id="roleInput" value="{{ preselected_role | default('student') }}">
+
+                <label class="form-label small fw-semibold text-muted">Select Portal Role</label>
+                <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="role-toggle-btn {% if (preselected_role | default('student')) == 'student' %}active{% endif %}" id="btnRoleStudent" onclick="selectRole('student')">
+                        Student Portal
+                    </button>
+                    <button type="button" class="role-toggle-btn {% if (preselected_role | default('student')) == 'teacher' %}active{% endif %}" id="btnRoleTeacher" onclick="selectRole('teacher')">
+                        Teacher / Admin
+                    </button>
+                </div>
+
+                <div class="mb-3">
+                    <label for="username" class="form-label fw-semibold small">Username</label>
+                    <input type="text" class="form-control form-control-lg" id="username" name="username" placeholder="Enter username" required autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold small">Password</label>
+                    <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mb-3">
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="bg-light border rounded-3 p-3 mt-2">
+                <div class="small fw-semibold text-muted mb-2">Quick Demonstration Credentials</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="fillDemo('student', 'student123', 'student')">
+                        Fill Student (student / student123)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="fillDemo('teacher', 'teacher123', 'teacher')">
+                        Fill Teacher (teacher / teacher123)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function selectRole(role) {
+    document.getElementById("roleInput").value = role;
+    document.getElementById("btnRoleStudent").classList.toggle("active", role === "student");
+    document.getElementById("btnRoleTeacher").classList.toggle("active", role === "teacher");
+}
+
+function fillDemo(user, pass, role) {
+    selectRole(role);
+    document.getElementById("username").value = user;
+    document.getElementById("password").value = pass;
+}
+</script>
+{% endblock %}

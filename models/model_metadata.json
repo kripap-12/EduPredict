@@ -1,0 +1,36 @@
+{
+  "dataset_name": "synthetic_student_performance_demo.csv",
+  "is_synthetic": true,
+  "row_count": 600,
+  "train_count": 480,
+  "test_count": 120,
+  "selected_model": "XGBoost Regressor",
+  "selection_criterion": "Lowest RMSE on 20% test split (tie-breaker: highest R\u00b2)",
+  "models": {
+    "Random Forest Regressor": {
+      "mae": 0.2278,
+      "rmse": 0.287,
+      "r2": 0.9348
+    },
+    "XGBoost Regressor": {
+      "mae": 0.2207,
+      "rmse": 0.2732,
+      "r2": 0.9409
+    }
+  },
+  "feature_importance": {
+    "previous_cgpa": 0.693,
+    "attendance_percentage": 0.0862,
+    "internal_marks": 0.1751,
+    "study_hours": 0.0095,
+    "previous_performance": 0.0362
+  },
+  "benchmarks": {
+    "attendance_percentage": 88.3,
+    "internal_marks": 81.3,
+    "study_hours": 3.7,
+    "high_performer_count": 170,
+    "cgpa_cutoff": 8.0
+  },
+  "trained_at": "2026-12-10 15:09:16 UTC"
+}

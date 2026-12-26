@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard - {{ project.app_name }}{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="app-sidebar">
+        <div class="sidebar-brand">
+            <div class="fw-bold fs-5 text-white">{{ project.app_name }}</div>
+            <div class="small text-secondary">Teacher / Admin Console</div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="sidebar-link active" data-section="t-sec-overview" onclick="showTeacherSection('t-sec-overview')">
+                <span>1. Class Overview</span>
+            </button>
+            <button class="sidebar-link" data-section="t-sec-students" onclick="showTeacherSection('t-sec-students')">
+                <span>2. Student Records (CRUD)</span>
+            </button>
+            <button class="sidebar-link" data-section="t-sec-atrisk" onclick="showTeacherSection('t-sec-atrisk')">
+                <span>3. At-Risk Monitoring</span>
+            </button>
+            <button class="sidebar-link" data-section="t-sec-ml" onclick="showTeacherSection('t-sec-ml')">
+                <span>4. ML Models &amp; Dataset</span>
+            </button>
+            <hr class="border-secondary opacity-25 my-3">
+            <a class="sidebar-link" href="{{ url_for('student.dashboard') }}">
+                <span>Student Portal View</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="teacherMobileSidebar">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h5 class="offcanvas-title">{{ project.app_name }}</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-2">
+            <button class="sidebar-link active" onclick="showTeacherSection('t-sec-overview')" data-bs-dismiss="offcanvas">1. Class Overview</button>
+            <button class="sidebar-link" onclick="showTeacherSection('t-sec-students')" data-bs-dismiss="offcanvas">2. Student Records</button>
+            <button class="sidebar-link" onclick="showTeacherSection('t-sec-atrisk')" data-bs-dismiss="offcanvas">3. At-Risk Monitoring</button>
+            <button class="sidebar-link" onclick="showTeacherSection('t-sec-ml')" data-bs-dismiss="offcanvas">4. ML Models &amp; Dataset</button>
+            <a class="sidebar-link" href="{{ url_for('student.dashboard') }}">Student Portal View</a>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+        <header class="app-topbar d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#teacherMobileSidebar">Menu</button>
+                <div>
+                    <h6 class="mb-0 fw-bold">Teacher &amp; Academic Monitoring Dashboard</h6>
+                    <small class="text-muted">Signed in as {{ user.full_name }}</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2" id="teacherTopModelBadge">
+                    Active Model: {{ model_meta.selected_model if model_meta else 'Not Trained' }}
+                </span>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-danger">Logout</a>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <div id="teacherAlertBox"></div>
+
+            <!-- SECTION 1: CLASS OVERVIEW -->
+            <section id="t-sec-overview" class="teacher-section">
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Total Students</div>
+                            <div class="kpi-value" id="kpiTotalStudents">--</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Avg Predicted CGPA</div>
+                            <div class="kpi-value text-primary" id="kpiAvgCgpa">--</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Avg Attendance / Internals</div>
+                            <div class="kpi-value" id="kpiAvgMetrics">--</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="kpi-card">
+                            <div class="kpi-label">At-Risk Students</div>
+                            <div class="kpi-value text-danger" id="kpiAtRiskCount">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-5">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Performance Category Distribution</h6>
+                            </div>
+                            <div class="edu-card-body">
+                                <div class="chart-container">
+                                    <canvas id="categoryDistChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Student-Wise Predicted CGPA</h6>
+                            </div>
+                            <div class="edu-card-body">
+                                <div class="chart-container">
+                                    <canvas id="studentCgpaChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="edu-card">
+                    <div class="edu-card-header">
+                        <h6 class="mb-0 fw-bold">Attendance &amp; Internal Marks Overview</h6>
+                    </div>
+                    <div class="edu-card-body">
+                        <div class="chart-container">
+                            <canvas id="attendanceInternalsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: STUDENT RECORDS CRUD -->
+            <section id="t-sec-students" class="teacher-section d-none">
+                <div class="edu-card">
+                    <div class="edu-card-header flex-wrap">
+                        <div>
+                            <h6 class="mb-0 fw-bold">Student Academic Records &amp; Predictions</h6>
+                            <small class="text-muted">View details, add new evaluations, update records, or delete entries</small>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <input type="text" class="form-control form-control-sm" id="studentSearchInput" placeholder="Search ID or Name..." style="width:200px;">
+                            <select class="form-select form-select-sm" id="categoryFilterSelect" style="width:150px;">
+                                <option value="">All Categories</option>
+                                <option value="Excellent">Excellent</option>
+                                <option value="Good">Good</option>
+                                <option value="Average">Average</option>
+                                <option value="At Risk">At Risk</option>
+                            </select>
+                            <button class="btn btn-sm btn-primary fw-semibold" onclick="openAddStudentModal()">+ Add Student</button>
+                        </div>
+                    </div>
+                    <div class="edu-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Prev CGPA</th>
+                                        <th>Attendance</th>
+                                        <th>Internals</th>
+                                        <th>Study Hrs</th>
+                                        <th>Predicted CGPA</th>
+                                        <th>Category</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentsTableBody">
+                                    <tr><td colspan="9" class="text-center text-muted py-4">Loading student records...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: AT-RISK MONITORING -->
+            <section id="t-sec-atrisk" class="teacher-section d-none">
+                <div class="edu-card">
+                    <div class="edu-card-header">
+                        <div>
+                            <h6 class="mb-0 fw-bold text-danger">Academically At-Risk Students (Predicted CGPA &lt; 5.5)</h6>
+                            <small class="text-muted">Students requiring targeted faculty mentoring and intervention</small>
+                        </div>
+                    </div>
+                    <div class="edu-card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Attendance %</th>
+                                        <th>Internal Marks</th>
+                                        <th>Study Hrs</th>
+                                        <th>Predicted CGPA</th>
+                                        <th class="text-end">Inspect</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="atRiskTableBody">
+                                    <tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: ML MODELS & DATASET UPLOAD -->
+            <section id="t-sec-ml" class="teacher-section d-none">
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Model Evaluation Comparison (MAE, RMSE, R²)</h6>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="resetDemoDataset()">Reset Demo Dataset</button>
+                            </div>
+                            <div class="edu-card-body">
+                                <div class="table-responsive mb-3">
+                                    <table class="table table-sm table-bordered align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Model</th>
+                                                <th>MAE</th>
+                                                <th>RMSE</th>
+                                                <th>R²</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="modelComparisonBody"></tbody>
+                                    </table>
+                                </div>
+                                <div class="small text-muted" id="modelBenchmarksNote"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Permutation Feature Importance</h6>
+                            </div>
+                            <div class="edu-card-body">
+                                <div class="chart-container">
+                                    <canvas id="featureImportanceChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dataset Upload & Column Mapping -->
+                <div class="edu-card">
+                    <div class="edu-card-header">
+                        <div>
+                            <h6 class="mb-0 fw-bold">Dataset Upload &amp; Column Mapping</h6>
+                            <small class="text-muted">Upload a CSV dataset with a valid 0–10 CGPA target column (Final_Marks is rejected as a CGPA target)</small>
+                        </div>
+                    </div>
+                    <div class="edu-card-body">
+                        <div class="row g-3 align-items-end mb-3">
+                            <div class="col-md-8">
+                                <label for="csvFileInput" class="form-label small fw-semibold">Select CSV Dataset</label>
+                                <input type="file" class="form-control" id="csvFileInput" accept=".csv">
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-primary w-100 fw-semibold" onclick="inspectUploadedDataset()">
+                                    Upload &amp; Inspect Columns
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="columnMappingPanel" class="d-none border rounded-3 p-3 bg-light">
+                            <h6 class="fw-bold mb-2">Map CSV Columns to Model Features</h6>
+                            <p class="small text-muted mb-3" id="csvInspectSummary"></p>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Previous CGPA *</label>
+                                    <select class="form-select form-select-sm map-select" data-feature="previous_cgpa"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Attendance % *</label>
+                                    <select class="form-select form-select-sm map-select" data-feature="attendance_percentage"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Internal Marks *</label>
+                                    <select class="form-select form-select-sm map-select" data-feature="internal_marks"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Daily Study Hours *</label>
+                                    <select class="form-select form-select-sm map-select" data-feature="study_hours"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Previous Performance *</label>
+                                    <select class="form-select form-select-sm map-select" data-feature="previous_performance"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold text-primary">Target Future CGPA (0–10) *</label>
+                                    <select class="form-select form-select-sm border-primary" id="targetColumnSelect"></select>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive mb-3">
+                                <table class="table table-sm table-bordered bg-white mb-0" id="csvPreviewTable"></table>
+                            </div>
+
+                            <button type="button" class="btn btn-success fw-semibold" id="btnTrainMapped" onclick="trainMappedDataset()">
+                                Train &amp; Compare RF vs XGBoost
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Student Detail Modal -->
+<div class="modal fade" id="studentDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="detailModalTitle">Student Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add / Edit Student Modal -->
+<div class="modal fade" id="studentFormModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="formModalTitle">Add Student Record</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="teacherStudentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="modalMode" value="create">
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Student ID *</label>
+                            <input type="text" class="form-control" id="mStudentId" required>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Student Name *</label>
+                            <input type="text" class="form-control" id="mStudentName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Department</label>
+                            <input type="text" class="form-control" id="mDepartment" value="CSE">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Semester</label>
+                            <input type="text" class="form-control" id="mSemester" value="S7">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Previous CGPA (0–10) *</label>
+                            <input type="number" step="0.01" min="0" max="10" class="form-control" id="mPrevCgpa" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Attendance % (0–100) *</label>
+                            <input type="number" step="0.1" min="0" max="100" class="form-control" id="mAttendance" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Internal Marks (0–100) *</label>
+                            <input type="number" step="0.1" min="0" max="100" class="form-control" id="mInternals" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Daily Study Hours (0–16) *</label>
+                            <input type="number" step="0.1" min="0" max="16" class="form-control" id="mStudyHours" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Previous Academic Performance *</label>
+                            <select class="form-select" id="mPrevPerf" required>
+                                {% for opt in performance_options %}
+                                <option value="{{ opt }}">{{ opt }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-semibold">Save &amp; Predict</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/teacher.js') }}"></script>
+{% endblock %}

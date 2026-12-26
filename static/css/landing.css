@@ -1,0 +1,261 @@
+/* Futuristic Dark Navy Landing & Portal Selection Styles for EduPredict */
+
+:root {
+    --lp-bg: #0a1123;
+    --lp-bg-deep: #060b18;
+    --lp-cyan: #22d3ee;
+    --lp-turquoise: #2dd4bf;
+    --lp-purple: #a855f7;
+    --lp-indigo: #6366f1;
+    --lp-text: #f8fafc;
+    --lp-muted: #94a3b8;
+}
+
+.edu-futuristic-page {
+    background-color: var(--lp-bg);
+    color: var(--lp-text);
+    position: relative;
+    overflow-x: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Ambient Cyan, Turquoise & Purple Gradient Lighting */
+.edu-bg-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(110px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.edu-glow-cyan {
+    width: 520px;
+    height: 520px;
+    top: -140px;
+    left: -120px;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.16) 0%, rgba(45, 212, 191, 0.06) 55%, transparent 75%);
+}
+
+.edu-glow-purple {
+    width: 600px;
+    height: 600px;
+    bottom: -160px;
+    right: -120px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, rgba(99, 102, 241, 0.08) 55%, transparent 75%);
+}
+
+/* Header & Navigation */
+.edu-navbar {
+    position: relative;
+    z-index: 10;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.edu-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(168, 85, 247, 0.22));
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #5eead4;
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.22);
+}
+
+.edu-brand-text {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #ffffff 30%, #67e8f9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.edu-nav-link {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 0.96rem;
+    font-weight: 500;
+    transition: color 0.2s ease, text-shadow 0.2s ease;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0.25rem 0;
+}
+
+.edu-nav-link:hover,
+.edu-nav-link.active {
+    color: #5eead4;
+    text-shadow: 0 0 12px rgba(45, 212, 191, 0.45);
+}
+
+/* Hero Typography & CTA */
+.edu-hero-section {
+    position: relative;
+    z-index: 2;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.edu-tagline {
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    background: linear-gradient(90deg, var(--lp-cyan), var(--lp-turquoise), var(--lp-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.edu-hero-heading {
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+}
+
+.edu-hero-heading-accent {
+    background: linear-gradient(95deg, #ffffff 10%, #67e8f9 55%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.edu-btn-get-started {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.92rem 2.2rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, 0.45);
+    background: linear-gradient(95deg, #06b6d4 0%, #3b82f6 52%, #9333ea 100%);
+    box-shadow: 0 10px 30px rgba(6, 182, 212, 0.28), 0 0 24px rgba(147, 51, 234, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.edu-btn-get-started:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(6, 182, 212, 0.42), 0 0 32px rgba(168, 85, 247, 0.35);
+    filter: brightness(1.06);
+}
+
+/* Right-Side 3D Illustration Wrapper */
+.edu-illustration-stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.edu-illustration-aura {
+    position: absolute;
+    width: 82%;
+    height: 82%;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(34, 211, 238, 0.22) 0%,
+        rgba(168, 85, 247, 0.18) 52%,
+        transparent 75%
+    );
+    filter: blur(42px);
+    z-index: 0;
+}
+
+.edu-illustration-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: auto;
+    max-height: 510px;
+    object-fit: contain;
+    -webkit-mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 94%);
+    mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 1) 58%, rgba(0, 0, 0, 0) 94%);
+}
+
+/* Portal Selection Cards */
+.edu-portal-heading {
+    font-size: clamp(2rem, 3.6vw, 2.85rem);
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+.edu-portal-sub {
+    color: var(--lp-muted);
+    max-width: 520px;
+}
+
+.edu-portal-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    backdrop-filter: blur(14px);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edu-portal-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(34, 211, 238, 0.55);
+    box-shadow: 0 18px 40px rgba(6, 182, 212, 0.16);
+}
+
+.edu-portal-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.edu-portal-icon-cyan {
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #22d3ee;
+}
+
+.edu-portal-icon-purple {
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.38);
+    color: #c084fc;
+}
+
+.edu-text-purple {
+    color: #c084fc;
+}
+
+/* Dark Futuristic Info Modals for About / Features / Contact */
+.edu-dark-modal {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border: 1px solid rgba(103, 232, 249, 0.24);
+    border-radius: 1rem;
+}
+
+.edu-dark-modal .modal-header {
+    border-bottom-color: rgba(148, 163, 184, 0.18);
+}
+
+@media (max-width: 991.98px) {
+    .edu-hero-section {
+        text-align: center;
+        padding-top: 1.25rem;
+    }
+    .edu-illustration-img {
+        max-height: 360px;
+    }
+}

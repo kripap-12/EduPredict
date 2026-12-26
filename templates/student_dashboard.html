@@ -1,0 +1,421 @@
+{% extends "base.html" %}
+{% block title %}Student Portal - {{ project.app_name }}{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="app-sidebar">
+        <div class="sidebar-brand">
+            <div class="fw-bold fs-5 text-white">{{ project.app_name }}</div>
+            <div class="small text-secondary">Student Portal</div>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="sidebar-link active" data-section="sec-predict" onclick="showStudentSection('sec-predict', this)">
+                <span>1. Predict &amp; Overview</span>
+            </button>
+            <button class="sidebar-link" data-section="sec-gaps" onclick="showStudentSection('sec-gaps', this)">
+                <span>2. Learning Gaps</span>
+            </button>
+            <button class="sidebar-link" data-section="sec-recs" onclick="showStudentSection('sec-recs', this)">
+                <span>3. Recommendations</span>
+            </button>
+            <button class="sidebar-link" data-section="sec-sim" onclick="showStudentSection('sec-sim', this)">
+                <span>4. What-If Simulator</span>
+            </button>
+            <button class="sidebar-link" data-section="sec-history" onclick="showStudentSection('sec-history', this)">
+                <span>5. Prediction History</span>
+            </button>
+            {% if user.role == 'teacher' %}
+            <hr class="border-secondary opacity-25 my-3">
+            <a class="sidebar-link" href="{{ url_for('teacher.dashboard') }}">
+                <span>Back to Teacher Dashboard</span>
+            </a>
+            {% endif %}
+        </nav>
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start bg-dark text-white" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header border-bottom border-secondary">
+            <h5 class="offcanvas-title">{{ project.app_name }}</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column gap-2">
+            <button class="sidebar-link active" onclick="showStudentSection('sec-predict', this)" data-bs-dismiss="offcanvas">1. Predict &amp; Overview</button>
+            <button class="sidebar-link" onclick="showStudentSection('sec-gaps', this)" data-bs-dismiss="offcanvas">2. Learning Gaps</button>
+            <button class="sidebar-link" onclick="showStudentSection('sec-recs', this)" data-bs-dismiss="offcanvas">3. Recommendations</button>
+            <button class="sidebar-link" onclick="showStudentSection('sec-sim', this)" data-bs-dismiss="offcanvas">4. What-If Simulator</button>
+            <button class="sidebar-link" onclick="showStudentSection('sec-history', this)" data-bs-dismiss="offcanvas">5. Prediction History</button>
+            {% if user.role == 'teacher' %}
+            <a class="sidebar-link" href="{{ url_for('teacher.dashboard') }}">Teacher Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="app-main">
+        <header class="app-topbar d-flex align-items-center justify-content-between gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">Menu</button>
+                <div>
+                    <h6 class="mb-0 fw-bold">Student Academic Performance Portal</h6>
+                    <small class="text-muted">Signed in as {{ user.full_name }}</small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary-subtle text-primary px-3 py-2" id="topModelBadge">
+                    Active Model: {{ model_meta.selected_model if model_meta else 'Not Trained' }}
+                </span>
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-danger">Logout</a>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <div id="studentAlertBox"></div>
+
+            <!-- SECTION 1: STUDENT INPUT & PREDICTION -->
+            <section id="sec-predict" class="student-section">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Academic Details Input</h6>
+                                <span class="badge bg-light text-dark border">Module 1</span>
+                            </div>
+                            <div class="edu-card-body">
+                                <form id="predictionForm" novalidate>
+                                    <div class="row g-3">
+                                        <div class="col-md-5">
+                                            <label class="form-label small fw-semibold" for="student_id">Student ID *</label>
+                                            <input type="text" class="form-control" id="student_id" name="student_id" placeholder="e.g. PG23CSB01" required>
+                                        </div>
+                                        <div class="col-md-7">
+                                            <label class="form-label small fw-semibold" for="student_name">Student Name *</label>
+                                            <input type="text" class="form-control" id="student_name" name="student_name" placeholder="Full Name" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="previous_cgpa">Previous Semester CGPA (0–10) *</label>
+                                            <input type="number" step="0.01" min="0" max="10" class="form-control" id="previous_cgpa" name="previous_cgpa" placeholder="e.g. 7.85" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="attendance_percentage">Attendance Percentage (0–100%) *</label>
+                                            <input type="number" step="0.1" min="0" max="100" class="form-control" id="attendance_percentage" name="attendance_percentage" placeholder="e.g. 84" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="internal_marks">Internal Assessment Marks (0–100) *</label>
+                                            <input type="number" step="0.1" min="0" max="100" class="form-control" id="internal_marks" name="internal_marks" placeholder="e.g. 76" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="study_hours">Daily Study Hours (0–16 hrs) *</label>
+                                            <input type="number" step="0.1" min="0" max="16" class="form-control" id="study_hours" name="study_hours" placeholder="e.g. 3.5" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="previous_performance">Previous Academic Performance *</label>
+                                            <select class="form-select" id="previous_performance" name="previous_performance" required>
+                                                <option value="">Select category...</option>
+                                                {% for opt in performance_options %}
+                                                <option value="{{ opt }}">{{ opt }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-semibold" for="department">Department</label>
+                                            <input type="text" class="form-control" id="department" name="department" value="CSE">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-semibold" for="semester">Semester</label>
+                                            <input type="text" class="form-control" id="semester" name="semester" value="S7">
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex gap-2 mt-4">
+                                        <button type="submit" class="btn btn-primary fw-semibold px-4" id="btnPredictSubmit">
+                                            Predict Future CGPA
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="loadExistingStudentProfile()">
+                                            Load Saved Profile
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">ML Performance Prediction Result</h6>
+                                <span class="badge bg-light text-dark border">Module 2</span>
+                            </div>
+                            <div class="edu-card-body d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="cgpa-hero-box mb-3">
+                                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                            <div>
+                                                <div class="kpi-label">Predicted Future CGPA</div>
+                                                <div class="cgpa-big-number" id="resPredictedCgpa">--</div>
+                                                <div class="small text-muted mt-1" id="resStudentLabel">Submit academic details to run prediction</div>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="kpi-label mb-1">Performance Category</div>
+                                                <div id="resCategoryBadge"><span class="badge bg-secondary">Pending</span></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <div class="border rounded-3 p-2 bg-light">
+                                                <div class="kpi-label">Selected Model</div>
+                                                <div class="fw-semibold small" id="resModelName">--</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="border rounded-3 p-2 bg-light">
+                                                <div class="kpi-label">Previous CGPA</div>
+                                                <div class="fw-semibold small" id="resPrevCgpa">--</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {% if model_meta %}
+                                    <div class="border rounded-3 p-3 bg-white">
+                                        <div class="small fw-bold mb-2">Model Comparison on Test Split ({{ model_meta.test_count }} samples)</div>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm mb-0 align-middle">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Algorithm</th>
+                                                        <th>MAE</th>
+                                                        <th>RMSE</th>
+                                                        <th>R²</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for mname, mvals in model_meta.models.items() %}
+                                                    <tr class="{% if mname == model_meta.selected_model %}table-primary fw-semibold{% endif %}">
+                                                        <td>{{ mname }} {% if mname == model_meta.selected_model %}<span class="badge bg-primary ms-1">Selected</span>{% endif %}</td>
+                                                        <td>{{ mvals.mae }}</td>
+                                                        <td>{{ mvals.rmse }}</td>
+                                                        <td>{{ mvals.r2 }}</td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="d-flex gap-2 mt-3 flex-wrap">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="showStudentSection('sec-gaps')">View Learning Gaps</button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="showStudentSection('sec-recs')">View Recommendations</button>
+                                    <button class="btn btn-sm btn-outline-primary" onclick="showStudentSection('sec-sim')">Open What-If Simulator</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: LEARNING GAP IDENTIFICATION -->
+            <section id="sec-gaps" class="student-section d-none">
+                <div class="edu-card mb-4">
+                    <div class="edu-card-header">
+                        <div>
+                            <h6 class="mb-0 fw-bold">Learning Gap Identification</h6>
+                            <small class="text-muted" id="gapBenchmarkSource">Compared against high-performing student benchmarks</small>
+                        </div>
+                        <span class="badge bg-light text-dark border">Module 3</span>
+                    </div>
+                    <div class="edu-card-body">
+                        <div class="alert alert-info small mb-3" id="gapScopeNote">
+                            Learning gaps are evaluated across attendance, internal assessment marks, and daily study hours. Subject-level gaps are not identified because current input features do not contain subject-wise data.
+                        </div>
+                        <div class="row g-4 align-items-center">
+                            <div class="col-lg-7">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Priority Rank</th>
+                                                <th>Academic Factor</th>
+                                                <th>Current</th>
+                                                <th>Benchmark</th>
+                                                <th>Relative Gap</th>
+                                                <th>Model Weight</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="gapsTableBody">
+                                            <tr><td colspan="7" class="text-center text-muted py-4">Run a prediction to view learning gaps.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="chart-container">
+                                    <canvas id="gapsChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: PERSONALIZED RECOMMENDATIONS -->
+            <section id="sec-recs" class="student-section d-none">
+                <div class="edu-card">
+                    <div class="edu-card-header">
+                        <div>
+                            <h6 class="mb-0 fw-bold">Personalized Improvement Recommendations</h6>
+                            <small class="text-muted">Ranked by estimated CGPA impact using single-feature model evaluation</small>
+                        </div>
+                        <span class="badge bg-light text-dark border">Module 4</span>
+                    </div>
+                    <div class="edu-card-body">
+                        <div class="alert alert-warning small mb-3" id="recDisclaimer">
+                            Model-based estimates only: Projected CGPA changes are estimated by the trained ML model and are not guaranteed outcomes.
+                        </div>
+                        <div class="row g-3" id="recommendationsList">
+                            <div class="col-12 text-muted text-center py-4">Run a prediction to generate personalized recommendations.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: WHAT-IF SIMULATOR -->
+            <section id="sec-sim" class="student-section d-none">
+                <div class="row g-4">
+                    <div class="col-lg-5">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">What-If Academic Simulator</h6>
+                                <span class="badge bg-light text-dark border">Module 5</span>
+                            </div>
+                            <div class="edu-card-body">
+                                <p class="small text-muted">Adjust attendance, internal marks, and study hours to test how the trained ML model responds.</p>
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                        <label for="simAttendance">Attendance Percentage</label>
+                                        <span class="text-primary" id="simAttendanceVal">84%</span>
+                                    </div>
+                                    <input type="range" class="form-range" min="0" max="100" step="1" id="simAttendance" value="84">
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                        <label for="simInternal">Internal Assessment Marks</label>
+                                        <span class="text-primary" id="simInternalVal">76 / 100</span>
+                                    </div>
+                                    <input type="range" class="form-range" min="0" max="100" step="1" id="simInternal" value="76">
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                        <label for="simStudy">Daily Study Hours</label>
+                                        <span class="text-primary" id="simStudyVal">3.5 hrs/day</span>
+                                    </div>
+                                    <input type="range" class="form-range" min="0" max="16" step="0.5" id="simStudy" value="3.5">
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-primary fw-semibold flex-grow-1" id="btnSimulate" onclick="runSimulation()">
+                                        Simulate Prediction
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="syncSimulatorToCurrent()">
+                                        Reset
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-7">
+                        <div class="edu-card h-100">
+                            <div class="edu-card-header">
+                                <h6 class="mb-0 fw-bold">Original vs Simulated Outcome</h6>
+                            </div>
+                            <div class="edu-card-body">
+                                <div class="row g-3 mb-4">
+                                    <div class="col-md-4">
+                                        <div class="border rounded-3 p-3 bg-light h-100">
+                                            <div class="kpi-label">Original Predicted</div>
+                                            <div class="fs-3 fw-bold" id="simOrigCgpa">--</div>
+                                            <div class="mt-1" id="simOrigCat"><span class="badge bg-secondary">--</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="border rounded-3 p-3 bg-primary-subtle border-primary-subtle h-100">
+                                            <div class="kpi-label">Simulated Predicted</div>
+                                            <div class="fs-3 fw-bold text-primary" id="simNewCgpa">--</div>
+                                            <div class="mt-1" id="simNewCat"><span class="badge bg-secondary">--</span></div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="border rounded-3 p-3 bg-light h-100">
+                                            <div class="kpi-label">CGPA Difference</div>
+                                            <div class="fs-3 fw-bold" id="simDeltaCgpa">--</div>
+                                            <div class="small text-muted mt-1" id="simModelUsed">Trained ML Model</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="chart-container">
+                                    <canvas id="simulatorChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: PREDICTION HISTORY -->
+            <section id="sec-history" class="student-section d-none">
+                <div class="edu-card">
+                    <div class="edu-card-header">
+                        <h6 class="mb-0 fw-bold">Prediction History (SQLite Records)</h6>
+                    </div>
+                    <div class="edu-card-body">
+                        <div class="row g-4">
+                            <div class="col-lg-7">
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Date (UTC)</th>
+                                                <th>Prev CGPA</th>
+                                                <th>Attendance</th>
+                                                <th>Internals</th>
+                                                <th>Study Hrs</th>
+                                                <th>Predicted CGPA</th>
+                                                <th>Category</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="historyTableBody">
+                                            <tr><td colspan="7" class="text-center text-muted py-4">No prediction history yet.</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="chart-container">
+                                    <canvas id="historyChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.EDUPREDICT_USER = {{ user | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+{% endblock %}
